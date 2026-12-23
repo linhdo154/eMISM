@@ -93,7 +93,7 @@ and the model functions, so a stale bank is never reused.</p>
 <span class="r-in"><span><span class="co"># the second reads it back, so the same bank is reused across scripts</span></span></span>
 <span class="r-in"><span><span class="va">bank</span> <span class="op">&lt;-</span> <span class="fu">eb_load_or_build_bank</span><span class="op">(</span><span class="va">model</span>, size <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">1</span>, cache_dir <span class="op">=</span> <span class="va">cache</span>,</span></span>
 <span class="r-in"><span>                              design <span class="op">=</span> <span class="va">design</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Loaded cached bank: /tmp/RtmpEyu95K/eMISM-bank-1c2469d967b1/bank_eclipse_identifiable_400_seed1.rds</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Loaded cached bank: /tmp/RtmpYfj7m3/eMISM-bank-19992050d515/bank_eclipse_identifiable_400_seed1.rds</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">cache</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "bank_eclipse_identifiable_400_seed1.rds"</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">cache</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>

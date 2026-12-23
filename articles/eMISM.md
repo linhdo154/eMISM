@@ -134,7 +134,7 @@ value, 0.5. Set `estimate_sigma = TRUE` to estimate it jointly (see
 fit <- eb_fit(dat, bank, sigma = 0.5, lambda = 1, cores = cores)
 fit
 #> <eb_fit> 60 patients; support 2643 atoms (20 active, effective 6.9)
-#> lambda = 1; sigma = 0.5 (fixed); screening = discrepancy (A = 200); converged = TRUE; 0.4 s
+#> lambda = 1; sigma = 0.5 (fixed); screening = discrepancy (A = 200); converged = TRUE; 0.5 s
 ```
 
 The **effective support** summarizes how many curves carry the fitted

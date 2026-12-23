@@ -51,7 +51,7 @@ design
 #>     data.frame(k = log(2)/10^(U[, 1L] * 2 - 1), C0 = 10^(U[, 
 #>         2L] * 2 + 1))
 #> }
-#> <environment: 0x564e0916a250>
+#> <environment: 0x55d5abd3dc30>
 #> 
 #> $key
 #> [1] "halflife-C0"

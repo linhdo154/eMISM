@@ -69,8 +69,8 @@ design
 #>     list(theta = theta, coords = coords, ok = is.finite(beta) & 
 #>         beta > 0)
 #> }
-#> <bytecode: 0x564e0c109c30>
-#> <environment: 0x564e0b28aaa8>
+#> <bytecode: 0x55d5aec59b18>
+#> <environment: 0x55d5adde39d0>
 #> 
 #> $key
 #> [1] "eclipse_identifiable 0.08,2,3.5,11.5,0.1,5,0,3,4,10,1e+07"

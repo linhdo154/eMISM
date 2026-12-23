@@ -76,7 +76,7 @@ lags <- seq(0, 14, by = 0.25)
 fit <- eb_fit(dat, bank, sigma = 0.5, lags = lags, cores = cores)
 fit
 #> <eb_fit> 60 patients; support 1790 atoms (42 active, effective 11.2)
-#> lambda = 1; sigma = 0.5 (fixed); screening = discrepancy (A = 200); latent shift on [0, 14]; converged = TRUE; 8.1 s
+#> lambda = 1; sigma = 0.5 (fixed); screening = discrepancy (A = 200); latent shift on [0, 14]; converged = TRUE; 8.9 s
 ```
 
 ## Recovering the lag

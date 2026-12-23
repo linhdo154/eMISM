@@ -53,7 +53,7 @@ bank <- eb_load_or_build_bank(model, size = 400, seed = 1, cache_dir = cache,
 # the second reads it back, so the same bank is reused across scripts
 bank <- eb_load_or_build_bank(model, size = 400, seed = 1, cache_dir = cache,
                               design = design)
-#> Loaded cached bank: /tmp/RtmpEyu95K/eMISM-bank-1c2469d967b1/bank_eclipse_identifiable_400_seed1.rds
+#> Loaded cached bank: /tmp/RtmpYfj7m3/eMISM-bank-19992050d515/bank_eclipse_identifiable_400_seed1.rds
 list.files(cache)
 #> [1] "bank_eclipse_identifiable_400_seed1.rds"
 unlink(cache, recursive = TRUE)

@@ -50,8 +50,8 @@ design
 #>     list(theta = as.data.frame(theta), coords = as.data.frame(eta), 
 #>         ok = rep(TRUE, nrow(U)))
 #> }
-#> <bytecode: 0x564e0f036088>
-#> <environment: 0x564e0f038130>
+#> <bytecode: 0x55d5b0073590>
+#> <environment: 0x55d5b0075638>
 #> 
 #> $key
 #> [1] "box k  0.05    1 linear;C0 10.00 1000 linear"
