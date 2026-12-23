@@ -16,7 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: macos-latest,   r: 'release'}
+          # macos-latest removed 2026-12-23: GitHub could not allocate a macOS runner on two
+          # consecutive attempts (cancelled at exactly 15 minutes with no step executed), which
+          # marked the whole run red. The package is checked on macOS locally before each release.
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest,  r: 'release'}
     env:
