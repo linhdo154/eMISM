@@ -1,0 +1,199 @@
+---
+title: "Getting started with eMISM"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with eMISM}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, dpi = 96)
+```
+
+eMISM (**E**mpirical-Bayes **M**echan**IS**tic **M**odeling) estimates
+individual mechanistic ODE trajectories and their population distribution from
+sparse, left-censored data. It makes no parametric assumption about the
+population distribution. Instead it:
+
+1. solves a large **bank** of complete ODE trajectories once;
+2. keeps the bank curves most compatible with each patient's data;
+3. estimates **population weights** on those curves by maximising a censored
+   marginal likelihood with an entropy penalty;
+4. reconstructs each patient's trajectory from their **posterior**, borrowing
+   strength across patients;
+5. summarises the fitted population into **kinetic phenotypes**.
+
+This vignette runs the workflow on a simulated cohort with known truth.
+
+```{r load}
+library(eMISM)
+library(ggplot2)
+cores <- 2L   # forked workers on macOS/Linux; ignored on Windows
+```
+
+## 1. The data
+
+`emism_example` contains 60 people from three kinetic phenotypes: an early,
+very high peak; a later, lower peak; and prolonged shedding. Half have only
+1-3 measurements. Values below 2.658 log10 copies/mL are censored.
+
+```{r data}
+ex <- emism_example
+head(ex$data)
+table(phenotype = ex$truth$phenotype, group = ex$truth$group)
+```
+
+`eb_data()` standardizes a long-format data frame. Supply the columns for
+patient id, time, value on the analysis scale, censoring flag and limit.
+
+```{r eb-data}
+dat <- eb_data(ex$data, id = "id", time = "time", value = "log10_vl",
+               censored = "censored", lod = "lod")
+```
+
+```{r plot-data, fig.height = 3.5}
+ggplot(ex$data, aes(time, log10_vl, group = id, colour = group)) +
+  geom_line(alpha = 0.4) + geom_point(aes(shape = factor(censored)), size = 1.2) +
+  geom_hline(yintercept = 2.658, linetype = "dotted") +
+  scale_shape_manual(values = c(`0` = 16, `1` = 6), labels = c("detected", "below LOD"), name = NULL) +
+  theme_bw() + labs(x = "Days since infection", y = "log10 viral load", colour = NULL)
+```
+
+## 2. The model
+
+We use the target-cell-limited model with an eclipse phase,
+
+$$
+\dot T = -\beta T V,\quad \dot I_1 = \beta T V - k I_1,\quad
+\dot I_2 = k I_1 - \delta I_2,\quad \dot V = p I_2 - c V,
+$$
+
+with $k = 4$, $c = 10$ per day fixed, $T_0 = 8\times 10^7$ target cells, one
+eclipse-phase cell and no virus at infection. The free parameters are
+$(\beta, \delta, p)$. `eb_eclipse_model()` builds this model; another ODE with
+one observed output can be declared with `eb_model_spec()` (see
+`vignette("custom-ode")`).
+
+```{r model}
+model <- eb_eclipse_model(times = seq(0, 25, by = 0.1), T0 = 8e7, V0 = 0, E0 = 1, floor = 1e-5)
+model
+```
+
+## 3. The trajectory bank
+
+The bank is a Latin hypercube of candidate parameter values, each solved once.
+We sample quantities that viral load identifies directly: early doubling time
+`Td`, peak capacity `log10_K` and death rate `delta`.
+`eb_design_eclipse_identifiable()` maps them to $(\beta, \delta, p)$, ensuring
+$R_0 > 1$ and avoiding curves that never reach a plausible peak.
+
+```{r bank}
+design <- eb_design_eclipse_identifiable(Td = c(0.08, 2), log10_K = c(3.5, 11.5),
+                                         delta = c(0.05, 6), log10_V0 = NULL, T0 = 8e7)
+bank <- eb_build_bank(model, size = 6000, seed = 1, design = design, cores = cores)
+bank
+```
+
+The bank can be reused for any dataset with the same model. For large banks,
+`eb_load_or_build_bank()` caches it on disk. The paper used 50,000 curves;
+6,000 is enough here.
+
+## 4. Fitting the population
+
+`eb_fit()` screens the bank by patient, pools the retained curves and estimates
+their population weights. Here the residual SD is fixed at its true value,
+0.5. Set `estimate_sigma = TRUE` to estimate it jointly (see
+`vignette("infection-time")`).
+
+```{r fit}
+fit <- eb_fit(dat, bank, sigma = 0.5, lambda = 1, cores = cores)
+fit
+```
+
+The **effective support** summarizes how many curves carry the fitted weight.
+
+## 5. The fitted population
+
+```{r population}
+eb_plot_population(fit, lod = 2.658, xlim = c(0, 21))
+```
+
+`eb_population()` returns the weighted curves and their parameters if you want
+to compute your own summaries, for example the population distribution of
+$R_0 = \beta T_0 p / (\delta c)$:
+
+```{r r0}
+pop <- eb_population(fit)
+R0 <- with(pop$atoms, beta * 8e7 * p / (delta * 10))
+wq <- function(x, w, p) { o <- order(x); x[o][findInterval(p, cumsum(w[o]) / sum(w)) + 1] }
+rbind(eMISM = wq(R0, pop$weights, c(0.1, 0.5, 0.9)),
+      truth = quantile(ex$truth$R0, c(0.1, 0.5, 0.9)))
+```
+
+## 6. Individual reconstructions
+
+Each patient's trajectory is the posterior mean over the bank curves, with a
+pointwise 95% band. Dashed black lines are the true curves, which we can
+compute here because the data are simulated.
+
+```{r truth-curves}
+grid <- seq(0, 21, by = 0.1)
+truth_curves <- do.call(rbind, lapply(seq_len(nrow(ex$truth)), function(i) {
+  th <- unlist(ex$truth[i, c("beta", "delta", "p")])
+  data.frame(id = ex$truth$id[i], time = grid, value = eb_solve(model, th, times = grid))
+}))
+```
+
+Sparse patients borrow strength from the fitted population. Even with one or
+two measurements, their reconstructions can recover the kinetic shape:
+
+```{r individual, fig.height = 6}
+sparse_ids <- head(ex$truth$id[ex$truth$group == "sparse"], 8)
+eb_plot_individual(fit, ids = sparse_ids, times = grid, truth = truth_curves, lod = 2.658) +
+  coord_cartesian(ylim = c(0, 11))
+```
+
+The numbers behind the plot come from `eb_reconstruct()`, and posterior
+summaries of the parameters (and of peak time and height) from
+`eb_individual_summary()`:
+
+```{r summaries}
+rec <- eb_reconstruct(fit, ids = sparse_ids[1], times = c(3, 7, 14))
+rec
+ind <- eb_individual_summary(fit)
+head(ind[, c("id", "peak_time_mean", "peak_value_mean", "delta_q2.5", "delta_mean", "delta_q97.5")])
+```
+
+## 7. Kinetic phenotypes
+
+`eb_phenotypes()` applies complete-linkage clustering to fitted trajectories
+clipped at the limit. It chooses the smallest number of phenotypes retaining
+95% of population heterogeneity and represents each by a medoid ODE trajectory.
+
+```{r phenotypes}
+ph <- eb_phenotypes(fit, lod = 2.658)
+ph
+eb_plot_retention(ph)
+eb_plot_population(fit, phenotypes = ph, lod = 2.658, xlim = c(0, 21))
+eb_phenotype_features(fit, ph)[, c("phenotype", "population_mass", "peak_time", "peak_value", "duration")]
+```
+
+`eb_membership()` gives each patient a probability of belonging to each
+phenotype. Compared with the truth (the phenotype labels are ordered by peak
+time, so they need not match the simulation's numbering):
+
+```{r membership}
+mem <- eb_membership(fit, ph)
+head(mem$summary)
+table(true = ex$truth$phenotype[match(mem$summary$id, ex$truth$id)],
+      eMISM = mem$summary$dominant_phenotype)
+```
+
+## Where next
+
+* `vignette("infection-time")`: the infection time is unknown and time is
+  counted from the first positive test, as in real cohorts.
+* `vignette("custom-ode")`: use your own ODE model and bank design.
+* `eb_simulate()` generates cohorts like `emism_example` with your own
+  phenotypes, sample sizes and sampling designs.

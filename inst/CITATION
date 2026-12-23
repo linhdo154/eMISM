@@ -1,0 +1,10 @@
+bibentry(
+  bibtype = "Unpublished",
+  title   = "A fast and flexible inference framework for population mechanistic modeling from sparse, censored data",
+  author  = c(person("Linh", "Do"), person("Dat", "Do"), person("Bruce", "Rogers")),
+  year    = "2026",
+  note    = "Manuscript. R package eMISM: https://github.com/linhdo154/eMISM",
+  textVersion = paste("Do L, Do D, Rogers B (2026).",
+                      "A fast and flexible inference framework for population mechanistic modeling from sparse, censored data.",
+                      "Manuscript. R package eMISM: https://github.com/linhdo154/eMISM")
+)

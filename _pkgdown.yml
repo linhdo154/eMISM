@@ -1,0 +1,56 @@
+url: https://linhdo154.github.io/eMISM/
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, articles, reference]
+    right: [search, github]
+
+articles:
+- title: Tutorials
+  navbar: ~
+  contents:
+  - infection-time
+  - custom-ode
+
+reference:
+- title: Model
+  contents:
+  - eb_eclipse_model
+  - eb_model_spec
+  - eb_params
+  - eb_solve
+- title: Trajectory bank
+  contents:
+  - eb_build_bank
+  - eb_load_or_build_bank
+  - eb_bank_from_curves
+  - starts_with("eb_design")
+- title: Data
+  contents:
+  - eb_data
+  - eb_simulate
+  - emism_example
+  - emism_lag_example
+- title: Fitting
+  contents:
+  - eb_fit
+  - eb_fit_weights
+  - eb_loglik_matrix
+  - eb_discrepancy_matrix
+  - eb_marginal_loglik
+- title: Individuals and population
+  contents:
+  - eb_reconstruct
+  - eb_individual_summary
+  - eb_population
+  - eb_phenotypes
+  - eb_membership
+  - eb_phenotype_features
+- title: Plots
+  contents:
+  - starts_with("eb_plot")
+- title: Package
+  contents:
+  - eMISM-package

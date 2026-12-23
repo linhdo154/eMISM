@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+NEWS.md
+docs/
+inst/doc/
+vignettes/*.html
+vignettes/*.R
+*.tar.gz
+eMISM.Rcheck/

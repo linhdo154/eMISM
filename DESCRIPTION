@@ -1,0 +1,43 @@
+Package: eMISM
+Type: Package
+Title: Empirical-Bayes Mechanistic Modeling of Sparse, Censored Trajectories
+Version: 0.3.0
+Authors@R: c(person("Linh", "Do", role = c("aut", "cre"), email = "dodat.stats@gmail.com"),
+             person("Dat", "Do", role = "aut"),
+             person("Bruce", "Rogers", role = "aut"))
+Author: Linh Do [aut, cre], Dat Do [aut], Bruce Rogers [aut]
+Maintainer: Linh Do <dodat.stats@gmail.com>
+Description: Implements eMISM (Empirical-Bayes MechanIStic Modeling), a
+    nonparametric empirical-Bayes method for estimating the population
+    distribution of mechanistic ordinary differential equation (ODE)
+    trajectories from sparse, left-censored longitudinal data such as viral
+    loads. A Latin-hypercube bank of complete ODE trajectories is solved once;
+    each patient keeps the bank curves most compatible with their data; the
+    population mixing distribution is estimated on the pooled support by
+    maximising a left-censored Gaussian marginal likelihood with an entropy
+    penalty, optionally jointly with the residual standard deviation and with
+    an unknown infection time integrated out; individual trajectories and
+    credible bands are reconstructed from each patient's posterior; and the
+    fitted population is summarised into functional kinetic phenotypes with
+    soft membership.
+License: GPL (>= 3)
+URL: https://github.com/linhdo154/eMISM, https://linhdo154.github.io/eMISM/
+BugReports: https://github.com/linhdo154/eMISM/issues
+Encoding: UTF-8
+LazyData: true
+Depends:
+    R (>= 4.1)
+Imports:
+    deSolve,
+    stats,
+    utils,
+    parallel
+Suggests:
+    ggplot2,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 8.0.0
